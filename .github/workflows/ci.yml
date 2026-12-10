@@ -1,0 +1,34 @@
+name: RelayGuard CLI & Action CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run CLI unit tests
+        run: npm test
+      - name: Dogfood RelayGuard Action on hardened sample fixture
+        uses: ./
+        with:
+          domain: 'shield-msp.example'
+          min-score: '90'
+      - name: Dogfood RelayGuard Action on live google.com
+        uses: ./
+        with:
+          domain: 'google.com'
+          min-score: '60'
