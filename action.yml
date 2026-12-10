@@ -1,0 +1,43 @@
+name: 'RelayGuard Domain Security Audit'
+description: 'Audit DMARC, recursive SPF 10-lookup limit, DKIM, MTA-STS, and TLS SSL expiry in CI/CD.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  domain:
+    description: 'Domain name to audit (e.g. example.com)'
+    required: true
+  min-score:
+    description: 'Minimum passing score (0-100). Fails job if below threshold.'
+    required: false
+    default: '0'
+  dkim-selector:
+    description: 'Optional DKIM selector to probe explicitly'
+    required: false
+    default: ''
+  json:
+    description: 'Emit JSON output instead of summary table'
+    required: false
+    default: 'false'
+outputs:
+  score:
+    description: 'Deliverability & security score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Letter grade (A+ through F)'
+    value: ${{ steps.audit.outputs.grade }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Run RelayGuard Audit
+      id: audit
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.domain }}" "--min-score" "${{ inputs.min-score }}" "--github-output")
+        if [ -n "${{ inputs.dkim-selector }}" ]; then
+          ARGS+=("--dkim-selector" "${{ inputs.dkim-selector }}")
+        fi
+        if [ "${{ inputs.json }}" = "true" ]; then
+          ARGS+=("--json")
+        fi
+        node "${{ github.action_path }}/bin/relayguard-check.mjs" "${ARGS[@]}"

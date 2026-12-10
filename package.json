@@ -1,0 +1,31 @@
+{
+  "name": "relayguard-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI & GitHub Action to audit DMARC, SPF 10-lookup limits, DKIM, MTA-STS, and SSL expiry in CI/CD.",
+  "type": "module",
+  "bin": {
+    "relayguard-check": "./bin/relayguard-check.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.mjs"
+  },
+  "keywords": [
+    "dmarc",
+    "spf",
+    "dkim",
+    "mta-sts",
+    "ssl",
+    "email-security",
+    "deliverability",
+    "github-action"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "homepage": "https://relayguard.alab-studio.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gjjabil08-commits/relayguard-cli.git"
+  }
+}
